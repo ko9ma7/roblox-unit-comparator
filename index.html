@@ -3,537 +3,327 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <meta name="description" content="Roblox에서 사용하는 큰 숫자 단위를 정확하게 비교하고 차이와 전체 숫자를 확인하는 무료 도구입니다." />
-  <meta name="theme-color" content="#07133b" />
-  <meta property="og:title" content="Roblox 숫자 단위 비교기" />
-  <meta property="og:description" content="두 Roblox 숫자 단위를 입력하면 더 큰 값과 정확한 차이를 즉시 계산합니다." />
-  <meta property="og:type" content="website" />
-  <title>Roblox 숫자 단위 비교기</title>
+  <meta name="description" content="Roblox 게임 거래와 숫자 확인을 위한 큰 숫자 변환, 비교, 일괄 변환 도구입니다." />
+  <meta name="theme-color" content="#0a1020" />
+  <meta property="og:title" content="Roblox Number Toolkit" />
+  <meta property="og:description" content="Roblox 큰 숫자 단위 변환 · 복사 · 비교 · 일괄 변환" />
+  <title>Roblox Number Toolkit</title>
   <style>
     :root {
-      --bg: #07133b;
-      --panel: #0b194a;
-      --panel-2: #101f58;
-      --line: rgba(142, 177, 255, .25);
-      --text: #f7f9ff;
-      --muted: #9fb0d5;
-      --cyan: #38e8ff;
-      --pink: #ff55e8;
-      --green: #68ff57;
-      --yellow: #ffe94f;
-      --danger: #ff7088;
+      color-scheme: dark;
+      --bg: #080d19;
+      --surface: #101827;
+      --surface-2: #151f31;
+      --surface-3: #1b2940;
+      --line: rgba(157, 180, 218, .16);
+      --line-strong: rgba(157, 180, 218, .28);
+      --text: #edf3ff;
+      --muted: #91a1bb;
+      --muted-2: #687991;
+      --accent: #8b9cff;
+      --accent-2: #6fe2d0;
+      --good: #7ce5b0;
+      --warn: #ffca78;
+      --bad: #ff8293;
+      --shadow: 0 24px 70px rgba(0, 0, 0, .28);
+      --radius: 20px;
     }
-
     * { box-sizing: border-box; }
-    html { color-scheme: dark; }
+    html { min-width: 320px; scroll-behavior: smooth; }
     body {
       margin: 0;
       min-height: 100vh;
-      font-family: Pretendard, "Noto Sans KR", "Apple SD Gothic Neo", system-ui, sans-serif;
       color: var(--text);
       background:
-        radial-gradient(circle at 8% 0%, rgba(29, 213, 255, .20), transparent 28%),
-        radial-gradient(circle at 92% 12%, rgba(137, 70, 255, .19), transparent 30%),
-        linear-gradient(145deg, #04102f, #09184d 64%, #071139);
+        radial-gradient(ellipse at 8% -10%, rgba(103, 129, 255, .16), transparent 36%),
+        radial-gradient(ellipse at 100% 0%, rgba(73, 205, 185, .10), transparent 32%),
+        var(--bg);
+      font-family: Inter, Pretendard, "Noto Sans KR", "Apple SD Gothic Neo", system-ui, sans-serif;
+      line-height: 1.5;
     }
-
-    button, input { font: inherit; }
-
-    .sr-only {
-      position: absolute;
-      width: 1px;
-      height: 1px;
-      padding: 0;
-      margin: -1px;
-      overflow: hidden;
-      clip: rect(0, 0, 0, 0);
-      white-space: nowrap;
-      border: 0;
+    button, input, textarea { font: inherit; }
+    button { color: inherit; }
+    button:focus-visible, input:focus-visible, textarea:focus-visible, summary:focus-visible {
+      outline: 2px solid var(--accent-2);
+      outline-offset: 3px;
     }
-
-    .page {
-      width: min(1040px, calc(100% - 28px));
-      margin: 0 auto;
-      padding: 24px 0 44px;
+    .shell { width: min(1080px, calc(100% - 32px)); margin: 0 auto; padding: 28px 0 44px; }
+    .topbar { display: flex; align-items: center; justify-content: space-between; gap: 20px; margin-bottom: 24px; }
+    .brand { display: flex; align-items: center; gap: 13px; min-width: 0; }
+    .brand-mark {
+      display: grid; place-items: center; flex: 0 0 46px; height: 46px; border-radius: 15px;
+      color: #091321; background: linear-gradient(145deg, #a8b5ff, #72e6d3); font-weight: 1000; font-size: 20px;
+      box-shadow: 0 8px 30px rgba(119, 166, 255, .18);
     }
-
-    .topbar {
-      display: flex;
-      align-items: end;
-      justify-content: space-between;
-      gap: 20px;
-      margin-bottom: 16px;
+    h1 { margin: 0; font-size: clamp(20px, 3vw, 27px); letter-spacing: -.045em; line-height: 1.1; }
+    .brand p { margin: 5px 0 0; color: var(--muted); font-size: 12px; }
+    .local-pill { display: inline-flex; align-items: center; gap: 7px; border: 1px solid rgba(124, 229, 176, .22); border-radius: 999px; padding: 8px 12px; color: #a9f2cb; background: rgba(34, 108, 76, .13); font-size: 11px; font-weight: 800; white-space: nowrap; }
+    .local-pill::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--good); box-shadow: 0 0 12px rgba(124, 229, 176, .55); }
+    .intro { margin: 0 0 18px; color: var(--muted); font-size: 13px; }
+    .tabs { display: flex; flex-wrap: wrap; gap: 8px; padding: 6px; margin-bottom: 16px; border: 1px solid var(--line); border-radius: 16px; background: rgba(16, 24, 39, .8); }
+    .tab { flex: 1 1 130px; min-height: 42px; border: 0; border-radius: 11px; color: var(--muted); background: transparent; cursor: pointer; font-size: 13px; font-weight: 800; transition: .16s ease; }
+    .tab:hover { color: var(--text); background: rgba(255,255,255,.04); }
+    .tab[aria-selected="true"] { color: #10172a; background: linear-gradient(120deg, #b4c0ff, #7ce7d4); box-shadow: 0 5px 18px rgba(112, 181, 220, .13); }
+    .panel { display: none; }
+    .panel.active { display: block; }
+    .card { border: 1px solid var(--line); border-radius: var(--radius); background: linear-gradient(155deg, rgba(18, 29, 47, .97), rgba(12, 19, 32, .98)); box-shadow: var(--shadow); }
+    .card-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; padding: 22px 24px 0; }
+    .eyebrow { margin: 0 0 5px; color: var(--accent-2); font-size: 10px; font-weight: 900; letter-spacing: .13em; text-transform: uppercase; }
+    h2 { margin: 0; font-size: 20px; letter-spacing: -.035em; }
+    .hint { margin: 7px 0 0; color: var(--muted); font-size: 12px; }
+    .card-body { padding: 20px 24px 24px; }
+    .field-label { display: block; margin-bottom: 8px; color: #c6d2e7; font-size: 12px; font-weight: 800; }
+    .text-field, .textarea {
+      width: 100%; border: 1px solid var(--line-strong); border-radius: 13px; color: var(--text);
+      background: #0a1220; transition: border-color .15s, box-shadow .15s;
     }
-
-    h1 {
-      margin: 0;
-      font-size: clamp(30px, 5vw, 50px);
-      letter-spacing: -.05em;
-      line-height: 1;
+    .text-field { height: 54px; padding: 0 16px; font-size: 17px; font-weight: 800; letter-spacing: .01em; }
+    .text-field::placeholder, .textarea::placeholder { color: #56657b; font-weight: 500; }
+    .text-field:focus, .textarea:focus { outline: none; border-color: rgba(139, 156, 255, .8); box-shadow: 0 0 0 4px rgba(139, 156, 255, .10); }
+    .input-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 9px; }
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 42px; padding: 0 14px; border: 1px solid var(--line-strong); border-radius: 11px; color: #dce7fa; background: var(--surface-3); cursor: pointer; font-size: 12px; font-weight: 850; transition: transform .12s, background .12s, border-color .12s; }
+    .btn:hover { border-color: rgba(139, 156, 255, .5); background: #263652; }
+    .btn:active { transform: translateY(1px); }
+    .btn.primary { border-color: transparent; color: #10172a; background: linear-gradient(120deg, #b4c0ff, #7ce7d4); }
+    .btn.primary:hover { filter: brightness(1.06); }
+    .btn.ghost { min-height: 34px; padding: 0 10px; color: var(--muted); background: transparent; }
+    .btn.small { min-height: 32px; padding: 0 10px; font-size: 11px; }
+    .quick-label { margin: 17px 0 8px; color: var(--muted); font-size: 11px; font-weight: 800; }
+    .quick-units { display: flex; flex-wrap: wrap; gap: 7px; }
+    .quick-unit { min-width: 42px; min-height: 32px; padding: 0 10px; border: 1px solid var(--line); border-radius: 9px; color: #cbd7eb; background: rgba(255,255,255,.025); cursor: pointer; font-size: 11px; font-weight: 850; }
+    .quick-unit:hover { border-color: rgba(124, 229, 208, .55); color: var(--accent-2); background: rgba(124, 229, 208, .07); }
+    .result-wrap { margin-top: 20px; }
+    .result-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 9px; }
+    .result-top strong { font-size: 13px; }
+    .result-meta { color: var(--muted); font-size: 11px; }
+    .number-result {
+      display: block; width: 100%; min-height: 112px; padding: 17px; border: 1px solid rgba(124, 229, 176, .24); border-radius: 15px;
+      color: #a8f0c8; background: linear-gradient(130deg, rgba(32, 91, 73, .18), rgba(16, 31, 43, .72)); text-align: left; cursor: copy;
     }
-
-    h1 span { color: var(--green); }
-
-    .sub {
-      margin: 8px 0 0;
-      color: var(--muted);
-      font-size: 14px;
-      line-height: 1.55;
+    .number-result:hover { border-color: rgba(124, 229, 176, .56); background: rgba(35, 101, 77, .20); }
+    .number-result code { display: block; max-height: 180px; overflow: auto; overflow-wrap: anywhere; word-break: break-word; font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: clamp(14px, 2.4vw, 19px); font-weight: 750; line-height: 1.75; }
+    .number-result .tap-hint { display: block; margin-top: 9px; color: #8eaf9f; font-family: inherit; font-size: 10px; font-weight: 700; }
+    .result-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+    .summary-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
+    .summary-item { min-width: 0; padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px; background: rgba(255,255,255,.025); }
+    .summary-item span { display: block; color: var(--muted); font-size: 10px; font-weight: 800; }
+    .summary-item strong { display: block; margin-top: 4px; overflow-wrap: anywhere; color: #dce6f8; font-size: 13px; }
+    .empty-state { padding: 22px; border: 1px dashed var(--line-strong); border-radius: 14px; color: var(--muted); text-align: center; font-size: 12px; }
+    .error { margin-top: 12px; padding: 11px 13px; border: 1px solid rgba(255, 130, 147, .25); border-radius: 11px; color: #ffc0ca; background: rgba(139, 43, 60, .13); font-size: 12px; }
+    .hidden { display: none !important; }
+    .split { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .compare-input { padding: 15px; border: 1px solid var(--line); border-radius: 14px; background: rgba(255,255,255,.025); }
+    .compare-input.a { box-shadow: inset 3px 0 #7de3d2; }
+    .compare-input.b { box-shadow: inset 3px 0 #a8b4ff; }
+    .compare-input .text-field { height: 48px; font-size: 15px; }
+    .compare-badge { display: inline-grid; place-items: center; width: 25px; height: 25px; margin-right: 6px; border-radius: 8px; color: #0b1321; background: var(--accent-2); font-size: 11px; font-weight: 1000; }
+    .compare-input.b .compare-badge { background: #a8b4ff; }
+    .compare-result { margin-top: 15px; padding: 18px; border: 1px solid var(--line); border-radius: 14px; background: rgba(255,255,255,.025); }
+    .compare-title { font-size: 20px; font-weight: 900; letter-spacing: -.03em; }
+    .compare-sub { margin-top: 5px; color: var(--muted); font-size: 12px; }
+    .compare-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin-top: 14px; }
+    .compare-stats .summary-item { background: rgba(0,0,0,.14); }
+    .compare-diff { margin-top: 12px; padding: 12px; border-radius: 11px; background: rgba(255, 202, 120, .07); }
+    .compare-diff span { display: block; color: var(--muted); font-size: 10px; font-weight: 800; }
+    .compare-diff code { display: block; margin-top: 5px; overflow-wrap: anywhere; color: var(--warn); font-size: 12px; }
+    .textarea { min-height: 160px; padding: 14px; resize: vertical; font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 13px; line-height: 1.7; }
+    .bulk-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+    .bulk-results { display: grid; gap: 8px; margin-top: 16px; }
+    .bulk-row { display: grid; grid-template-columns: minmax(120px, .7fr) minmax(0, 1.5fr) auto; align-items: center; gap: 12px; padding: 12px; border: 1px solid var(--line); border-radius: 12px; background: rgba(255,255,255,.025); }
+    .bulk-source { min-width: 0; overflow-wrap: anywhere; color: #d8e3f7; font-family: ui-monospace, monospace; font-size: 12px; }
+    .bulk-value { min-width: 0; max-height: 80px; overflow: auto; overflow-wrap: anywhere; color: var(--good); font-family: ui-monospace, monospace; font-size: 11px; }
+    .bulk-error { color: var(--bad); }
+    .custom-unit-box { margin-top: 16px; padding: 14px; border: 1px solid rgba(139, 156, 255, .22); border-radius: 14px; background: rgba(139, 156, 255, .045); }
+    .custom-unit-box strong { display: block; font-size: 12px; }
+    .custom-unit-box p { margin: 4px 0 11px; color: var(--muted); font-size: 10px; }
+    .custom-unit-form { display: grid; grid-template-columns: minmax(90px, .7fr) minmax(110px, .8fr) minmax(130px, 1fr) auto; gap: 8px; }
+    .custom-unit-form .text-field { height: 40px; min-width: 0; padding: 0 10px; font-size: 12px; }
+    .custom-unit-note { min-height: 16px; margin-top: 8px; color: var(--muted); font-size: 10px; }
+    .custom-unit-note.error { color: var(--bad); }
+    .directory-tools { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 9px; margin: 18px 0 12px; }
+    .directory-tools .text-field { height: 44px; font-size: 13px; }
+    .table-wrap { max-height: 570px; overflow: auto; border: 1px solid var(--line); border-radius: 13px; }
+    table { width: 100%; border-collapse: collapse; min-width: 580px; }
+    th, td { padding: 10px 12px; border-bottom: 1px solid var(--line); text-align: left; font-size: 11px; }
+    th { position: sticky; top: 0; z-index: 1; color: #afbdd4; background: #18243a; font-size: 10px; }
+    td:nth-child(1) { color: var(--accent-2); font-weight: 900; }
+    td:nth-child(2) { color: #d8e3f7; }
+    td:nth-child(3) { color: #a9b8d2; font-family: ui-monospace, monospace; }
+    .table-actions { display: flex; gap: 6px; }
+    .table-actions .btn { min-height: 28px; padding: 0 8px; font-size: 10px; }
+    .toast { position: fixed; left: 50%; bottom: 24px; z-index: 20; transform: translate(-50%, 16px); padding: 10px 15px; border: 1px solid rgba(124, 229, 176, .3); border-radius: 999px; color: #d8ffea; background: #173c32; box-shadow: var(--shadow); opacity: 0; pointer-events: none; transition: .18s ease; font-size: 12px; font-weight: 850; }
+    .toast.show { transform: translate(-50%, 0); opacity: 1; }
+    .footer { margin-top: 20px; color: var(--muted-2); text-align: center; font-size: 10px; line-height: 1.7; }
+    .footer a { color: #9eadd0; }
+    @media (max-width: 700px) {
+      .shell { width: min(100% - 22px, 600px); padding-top: 17px; }
+      .topbar { align-items: flex-start; }
+      .local-pill { padding: 7px 9px; font-size: 10px; }
+      .card-head { padding: 18px 16px 0; }
+      .card-body { padding: 16px; }
+      .split { grid-template-columns: 1fr; }
+      .bulk-row { grid-template-columns: 1fr auto; gap: 7px 10px; }
+      .bulk-source { grid-column: 1 / -1; }
+      .bulk-value { max-height: 65px; }
+      .directory-tools { grid-template-columns: 1fr; }
+      .custom-unit-form { grid-template-columns: 1fr 1fr; }
+      .custom-unit-form .btn { grid-column: 1 / -1; }
     }
-
-    .auto-chip {
-      flex: 0 0 auto;
-      padding: 9px 13px;
-      border: 1px solid rgba(104, 255, 87, .36);
-      border-radius: 999px;
-      color: #ddffd8;
-      background: rgba(31, 87, 35, .45);
-      font-size: 13px;
-      font-weight: 900;
+    @media (max-width: 430px) {
+      .brand-mark { flex-basis: 40px; height: 40px; border-radius: 13px; }
+      .brand p { max-width: 210px; font-size: 10px; }
+      .local-pill { white-space: normal; text-align: center; }
+      .summary-grid, .compare-stats { grid-template-columns: 1fr; }
+      .input-row { grid-template-columns: 1fr; }
+      .input-row .btn { min-height: 40px; }
+      .tabs { gap: 5px; }
+      .tab { flex-basis: calc(50% - 5px); }
     }
-
-    .card {
-      overflow: visible;
-      border: 1px solid var(--line);
-      border-radius: 24px;
-      background: rgba(6, 14, 50, .90);
-      box-shadow: 0 24px 70px rgba(0, 0, 0, .34);
-    }
-
-    .answer {
-      display: grid;
-      grid-template-columns: auto 1fr auto;
-      gap: 16px;
-      align-items: center;
-      min-height: 110px;
-      padding: 20px 24px;
-      border-bottom: 1px solid var(--line);
-      background: linear-gradient(100deg, rgba(26, 92, 42, .58), rgba(9, 32, 72, .55));
-      border-radius: 24px 24px 0 0;
-    }
-
-    .answer-mark {
-      display: grid;
-      place-items: center;
-      width: 66px;
-      height: 66px;
-      border-radius: 19px;
-      color: #061029;
-      background: linear-gradient(145deg, var(--yellow), var(--green));
-      font-size: 28px;
-      font-weight: 1000;
-      box-shadow: 0 0 28px rgba(104, 255, 87, .22);
-    }
-
-    .answer h2 {
-      margin: 0;
-      font-size: clamp(25px, 4vw, 38px);
-      letter-spacing: -.04em;
-    }
-
-    .answer p {
-      margin: 6px 0 0;
-      color: #c1cdeb;
-      font-size: 15px;
-    }
-
-    .answer-facts {
-      display: flex;
-      flex-direction: column;
-      align-items: flex-end;
-      gap: 7px;
-      text-align: right;
-    }
-
-    .fact {
-      padding: 7px 10px;
-      border-radius: 10px;
-      color: #dfe8ff;
-      background: rgba(255, 255, 255, .07);
-      font-size: 13px;
-      font-weight: 800;
-    }
-
-    .inputs {
-      display: grid;
-      grid-template-columns: 1fr 48px 1fr;
-      gap: 14px;
-      padding: 20px 24px 22px;
-      align-items: center;
-    }
-
-    .amount {
-      min-width: 0;
-      padding: 16px;
-      border: 1px solid rgba(125, 164, 255, .24);
-      border-radius: 18px;
-      background: linear-gradient(160deg, rgba(28, 53, 128, .70), rgba(9, 19, 61, .78));
-    }
-
-    .amount.a { box-shadow: inset 4px 0 0 var(--cyan); }
-    .amount.b { box-shadow: inset -4px 0 0 var(--pink); }
-
-    .amount-title {
-      display: flex;
-      align-items: center;
-      gap: 9px;
-      margin-bottom: 12px;
-      font-weight: 900;
-    }
-
-    .side {
-      display: grid;
-      place-items: center;
-      width: 28px;
-      height: 28px;
-      border-radius: 9px;
-      color: #06112d;
-      font-size: 13px;
-      font-weight: 1000;
-    }
-
-    .a .side { background: var(--cyan); }
-    .b .side { background: var(--pink); }
-
-    .entry-row {
-      display: grid;
-      grid-template-columns: minmax(100px, 1fr) minmax(150px, .9fr);
-      gap: 9px;
-    }
-
-    .control {
-      width: 100%;
-      height: 50px;
-      border: 1px solid rgba(151, 187, 255, .28);
-      border-radius: 13px;
-      outline: 0;
-      color: white;
-      background: rgba(2, 8, 34, .78);
-      padding: 0 14px;
-      font-weight: 800;
-    }
-
-    .control:focus {
-      border-color: var(--cyan);
-      box-shadow: 0 0 0 4px rgba(56, 232, 255, .11);
-    }
-
-    .unit-field { position: relative; min-width: 0; }
-
-    .unit-input {
-      padding-right: 38px;
-      cursor: text;
-    }
-
-    .unit-field::after {
-      content: "⌄";
-      position: absolute;
-      right: 13px;
-      top: 12px;
-      color: #c8d7fb;
-      pointer-events: none;
-      font-size: 18px;
-    }
-
-    .unit-menu {
-      position: absolute;
-      z-index: 50;
-      top: 56px;
-      right: 0;
-      width: min(330px, calc(100vw - 54px));
-      max-height: 260px;
-      overflow-y: auto;
-      padding: 6px;
-      border: 1px solid rgba(143, 180, 255, .38);
-      border-radius: 14px;
-      background: #111936;
-      box-shadow: 0 20px 55px rgba(0, 0, 0, .52);
-    }
-
-    .unit-menu[hidden] { display: none; }
-
-    .unit-hint {
-      position: sticky;
-      top: -6px;
-      z-index: 2;
-      margin: -6px -6px 5px;
-      padding: 9px 11px;
-      color: #9fb2dd;
-      background: #111936;
-      border-bottom: 1px solid rgba(143, 180, 255, .16);
-      font-size: 12px;
-      font-weight: 800;
-    }
-
-    .unit-option {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      width: 100%;
-      min-height: 40px;
-      padding: 8px 10px;
-      border: 0;
-      border-radius: 9px;
-      color: white;
-      background: transparent;
-      cursor: pointer;
-      text-align: left;
-    }
-
-    .unit-option:hover, .unit-option.active {
-      color: #07112b;
-      background: #9cc8ff;
-    }
-
-    .unit-option strong { font-size: 14px; }
-    .unit-option small { opacity: .72; font-family: Consolas, monospace; }
-
-    .empty {
-      padding: 22px 12px;
-      color: #9fb0d5;
-      text-align: center;
-      font-size: 13px;
-    }
-
-    .resolved {
-      margin-top: 9px;
-      color: #9eb0d8;
-      font-size: 12px;
-      min-height: 18px;
-    }
-
-    .resolved strong { color: var(--yellow); }
-    .resolved.error { color: #ffc2cc; }
-
-    .swap {
-      width: 46px;
-      height: 46px;
-      border: 1px solid rgba(255, 255, 255, .18);
-      border-radius: 14px;
-      color: white;
-      background: linear-gradient(145deg, #3154d0, #7542d9);
-      cursor: pointer;
-      font-size: 20px;
-    }
-
-    .swap svg { width: 22px; height: 22px; }
-
-    .difference {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 20px;
-      margin: 0 24px 22px;
-      padding: 14px 16px;
-      border: 1px solid rgba(255, 233, 79, .25);
-      border-radius: 15px;
-      background: rgba(255, 233, 79, .07);
-    }
-
-    .difference span { color: #b7c6e7; font-size: 13px; font-weight: 800; }
-    .difference strong { color: var(--yellow); font-size: 20px; overflow-wrap: anywhere; text-align: right; }
-
-    details.more {
-      margin: 0 24px 24px;
-      border: 1px solid rgba(132, 169, 242, .18);
-      border-radius: 15px;
-      background: rgba(10, 20, 60, .58);
-    }
-
-    details.more > summary {
-      cursor: pointer;
-      padding: 14px 16px;
-      color: #d8e2fa;
-      font-weight: 900;
-    }
-
-    .details-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 12px;
-      padding: 0 14px 14px;
-    }
-
-    .number-box {
-      min-width: 0;
-      padding: 12px;
-      border-radius: 12px;
-      background: rgba(0, 0, 0, .25);
-    }
-
-    .number-box.full { grid-column: 1 / -1; }
-    .number-box label { display: block; margin-bottom: 7px; color: #9fb0d5; font-size: 12px; font-weight: 900; }
-    .number-box code { display: block; max-height: 90px; overflow: auto; color: var(--green); overflow-wrap: anywhere; word-break: break-all; line-height: 1.5; }
-
-    .guide {
-      margin-top: 14px;
-      border: 1px solid var(--line);
-      border-radius: 18px;
-      background: rgba(6, 14, 50, .84);
-    }
-
-    .guide summary {
-      cursor: pointer;
-      padding: 15px 18px;
-      font-weight: 900;
-    }
-
-    .guide-inner { padding: 0 16px 16px; }
-    .guide-search { margin-bottom: 10px; }
-    .table-wrap { max-height: 360px; overflow: auto; border: 1px solid rgba(130, 170, 255, .18); border-radius: 12px; }
-    table { width: 100%; border-collapse: collapse; min-width: 520px; }
-    th, td { padding: 10px 12px; border-bottom: 1px solid rgba(132, 169, 242, .12); text-align: left; font-size: 12px; }
-    th { position: sticky; top: 0; background: #0c1948; color: #c6d6f7; }
-    td:nth-child(2) { color: var(--yellow); font-weight: 900; }
-    td:nth-child(3) { color: var(--cyan); font-family: Consolas, monospace; }
-
-    .error-banner {
-      display: none;
-      margin: 0 24px 20px;
-      padding: 12px 14px;
-      border: 1px solid rgba(255, 112, 136, .36);
-      border-radius: 12px;
-      color: #ffd4dc;
-      background: rgba(121, 24, 48, .35);
-      font-size: 13px;
-    }
-
-    .footer {
-      margin-top: 18px;
-      color: var(--muted);
-      text-align: center;
-      font-size: 12px;
-      line-height: 1.6;
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-      *, *::before, *::after {
-        scroll-behavior: auto !important;
-        transition-duration: .01ms !important;
-        animation-duration: .01ms !important;
-        animation-iteration-count: 1 !important;
-      }
-    }
-
-    @media (max-width: 760px) {
-      .topbar { align-items: start; flex-direction: column; }
-      .answer { grid-template-columns: auto 1fr; }
-      .answer-facts { grid-column: 1 / -1; align-items: flex-start; flex-direction: row; flex-wrap: wrap; }
-      .inputs { grid-template-columns: 1fr; }
-      .swap { margin: -2px auto; transform: rotate(90deg); }
-      .entry-row { grid-template-columns: 1fr; }
-      .details-grid { grid-template-columns: 1fr; }
-      .number-box.full { grid-column: auto; }
-      .difference { align-items: flex-start; flex-direction: column; gap: 6px; }
-      .difference strong { text-align: left; }
-    }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; } }
   </style>
 </head>
 <body>
-  <main class="page">
+  <main class="shell">
     <header class="topbar">
-      <div>
-        <h1>Roblox 단위 <span>비교기</span></h1>
-        <p class="sub">숫자와 단위만 입력하면 바로 큰 쪽을 보여줍니다. 단위 칸에 <b>qiqag</b>, <b>nodc</b>처럼 직접 입력하세요.</p>
-      </div>
-      <div class="auto-chip">입력 즉시 자동 비교</div>
-    </header>
-
-    <section class="card">
-      <div class="answer" id="answerBox" aria-live="polite" aria-atomic="true">
-        <div class="answer-mark" id="answerMark">A</div>
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">R</div>
         <div>
-          <h2 id="answerTitle">A가 더 큽니다</h2>
-          <p id="answerText">1QiQag &gt; 1NoDc</p>
-        </div>
-        <div class="answer-facts">
-          <div class="fact" id="ratioFact">약 10^78배</div>
-          <div class="fact" id="stepFact">선택 단위 26단계 차이</div>
+          <h1>Roblox Number Toolkit</h1>
+          <p>Roblox 거래와 숫자 확인을 위한 큰 숫자 보조 도구</p>
         </div>
       </div>
+      <div class="local-pill">브라우저에서 안전하게 계산</div>
+    </header>
+    <p class="intro">숫자와 단위를 입력하면 전체 숫자로 풀어줍니다. 결과를 누르면 게임에 붙여넣을 숫자를 바로 복사할 수 있어요.</p>
 
-      <div class="inputs">
-        <article class="amount a">
-          <div class="amount-title"><span class="side">A</span> 첫 번째 금액</div>
-          <div class="entry-row">
-            <label class="sr-only" for="numberA">첫 번째 숫자</label>
-            <input class="control" id="numberA" inputmode="decimal" value="1" />
-            <div class="unit-field" data-unit-field>
-              <label class="sr-only" for="unitTextA">첫 번째 단위 검색</label>
-              <input class="control unit-input" id="unitTextA" value="QiQag" autocomplete="off" spellcheck="false" role="combobox" aria-autocomplete="list" aria-controls="unitOptionsA" aria-expanded="false" />
-              <input type="hidden" id="unitA" />
-              <div class="unit-menu" hidden>
-                <div class="unit-hint">단위 기호를 입력하면 바로 검색됩니다</div>
-                <div class="unit-options" id="unitOptionsA" role="listbox"></div>
-              </div>
-            </div>
+    <nav class="tabs" role="tablist" aria-label="도구 선택">
+      <button class="tab" id="tab-convert" type="button" role="tab" aria-selected="true" aria-controls="panel-convert" data-tab="convert">숫자 변환</button>
+      <button class="tab" id="tab-compare" type="button" role="tab" aria-selected="false" aria-controls="panel-compare" data-tab="compare">금액 비교</button>
+      <button class="tab" id="tab-bulk" type="button" role="tab" aria-selected="false" aria-controls="panel-bulk" data-tab="bulk">일괄 변환</button>
+      <button class="tab" id="tab-units" type="button" role="tab" aria-selected="false" aria-controls="panel-units" data-tab="units">단위 도감</button>
+    </nav>
+
+    <section class="panel active" id="panel-convert" role="tabpanel" aria-labelledby="tab-convert">
+      <article class="card">
+        <div class="card-head">
+          <div>
+            <p class="eyebrow">01 / Converter</p>
+            <h2>축약 숫자를 전체 숫자로 변환</h2>
+            <p class="hint">숫자와 단위를 붙여서 입력해도 됩니다. 예: 129Vg, 500M, 1.25T</p>
           </div>
-          <div class="resolved" id="resolvedA"></div>
-        </article>
-
-        <button class="swap" id="swapBtn" type="button" aria-label="두 금액 바꾸기">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M7 7h11l-3-3M17 17H6l3 3M18 7l-3 3M6 17l3-3" />
-          </svg>
-        </button>
-
-        <article class="amount b">
-          <div class="amount-title"><span class="side">B</span> 두 번째 금액</div>
-          <div class="entry-row">
-            <label class="sr-only" for="numberB">두 번째 숫자</label>
-            <input class="control" id="numberB" inputmode="decimal" value="1" />
-            <div class="unit-field" data-unit-field>
-              <label class="sr-only" for="unitTextB">두 번째 단위 검색</label>
-              <input class="control unit-input" id="unitTextB" value="NoDc" autocomplete="off" spellcheck="false" role="combobox" aria-autocomplete="list" aria-controls="unitOptionsB" aria-expanded="false" />
-              <input type="hidden" id="unitB" />
-              <div class="unit-menu" hidden>
-                <div class="unit-hint">단위 기호를 입력하면 바로 검색됩니다</div>
-                <div class="unit-options" id="unitOptionsB" role="listbox"></div>
-              </div>
-            </div>
-          </div>
-          <div class="resolved" id="resolvedB"></div>
-        </article>
-      </div>
-
-      <div class="error-banner" id="errorBanner" role="alert"></div>
-
-      <div class="difference">
-        <span>두 금액의 차이</span>
-        <strong id="differenceCompact">약 1QiQag</strong>
-      </div>
-
-      <details class="more">
-        <summary>전체 숫자와 정확한 차이 보기</summary>
-        <div class="details-grid">
-          <div class="number-box"><label>A 전체 숫자</label><code id="fullA"></code></div>
-          <div class="number-box"><label>B 전체 숫자</label><code id="fullB"></code></div>
-          <div class="number-box full"><label>정확한 차이</label><code id="fullDifference"></code></div>
+          <button class="btn ghost" id="clearConvert" type="button">초기화</button>
         </div>
-      </details>
+        <div class="card-body">
+          <label class="field-label" for="convertInput">변환할 숫자</label>
+          <div class="input-row">
+            <input class="text-field" id="convertInput" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" placeholder="예: 129Vg" aria-describedby="convertHelp" />
+            <button class="btn primary" id="convertBtn" type="button">변환하기</button>
+          </div>
+          <div id="convertHelp" class="hint">단위는 대소문자를 구분하지 않습니다. 숫자만 입력하면 일반 숫자로 처리합니다.</div>
+          <p class="quick-label">빠른 단위 선택 · 누르면 입력창에 추가</p>
+          <div class="quick-units" id="quickUnits"></div>
+          <div class="result-wrap" id="convertResult" aria-live="polite">
+            <div class="empty-state">숫자를 입력하면 실제 숫자가 여기에 표시됩니다.</div>
+          </div>
+        </div>
+      </article>
     </section>
 
-    <details class="guide">
-      <summary>전체 단위 순서표 보기</summary>
-      <div class="guide-inner">
-        <label class="sr-only" for="guideSearch">전체 단위 검색</label>
-        <input class="control guide-search" id="guideSearch" type="search" placeholder="단위 검색: QiQag, NoDc, 138" />
-        <div class="table-wrap">
-          <table>
-            <thead><tr><th>순서</th><th>단위</th><th>크기</th><th>이름</th></tr></thead>
-            <tbody id="unitTable"></tbody>
-          </table>
+    <section class="panel" id="panel-compare" role="tabpanel" aria-labelledby="tab-compare">
+      <article class="card">
+        <div class="card-head">
+          <div>
+            <p class="eyebrow">02 / Compare</p>
+            <h2>두 금액 비교하기</h2>
+            <p class="hint">A와 B에 각각 129Vg처럼 입력하면 큰 쪽과 정확한 차이를 계산합니다.</p>
+          </div>
+          <button class="btn ghost" id="swapCompare" type="button">A ↔ B 바꾸기</button>
         </div>
-      </div>
-    </details>
-    <footer class="footer">브라우저에서만 계산되며 입력값은 저장되거나 전송되지 않습니다.</footer>
+        <div class="card-body">
+          <div class="split">
+            <div class="compare-input a">
+              <label class="field-label" for="compareA"><span class="compare-badge">A</span>첫 번째 금액</label>
+              <input class="text-field" id="compareA" type="text" value="500M" autocomplete="off" spellcheck="false" />
+            </div>
+            <div class="compare-input b">
+              <label class="field-label" for="compareB"><span class="compare-badge">B</span>두 번째 금액</label>
+              <input class="text-field" id="compareB" type="text" value="1B" autocomplete="off" spellcheck="false" />
+            </div>
+          </div>
+          <div id="compareResult" class="compare-result" aria-live="polite"></div>
+        </div>
+      </article>
+    </section>
+
+    <section class="panel" id="panel-bulk" role="tabpanel" aria-labelledby="tab-bulk">
+      <article class="card">
+        <div class="card-head">
+          <div>
+            <p class="eyebrow">03 / Batch</p>
+            <h2>여러 금액 한 번에 변환</h2>
+            <p class="hint">한 줄에 하나씩 입력하세요. 변환된 숫자는 각각 복사하거나 한꺼번에 복사할 수 있습니다.</p>
+          </div>
+        </div>
+        <div class="card-body">
+          <label class="field-label" for="bulkInput">변환 목록</label>
+          <textarea class="textarea" id="bulkInput" spellcheck="false" placeholder="129Vg&#10;500M&#10;1.25T&#10;1QiQag"></textarea>
+          <div class="bulk-actions">
+            <button class="btn primary" id="bulkConvert" type="button">전체 변환</button>
+            <button class="btn" id="bulkCopyAll" type="button" disabled>변환 결과 전체 복사</button>
+            <button class="btn ghost" id="bulkClear" type="button">지우기</button>
+          </div>
+          <div id="bulkResults" class="bulk-results" aria-live="polite"></div>
+        </div>
+      </article>
+    </section>
+
+    <section class="panel" id="panel-units" role="tabpanel" aria-labelledby="tab-units">
+      <article class="card">
+        <div class="card-head">
+          <div>
+            <p class="eyebrow">04 / Unit index</p>
+            <h2>지원 단위 도감</h2>
+            <p class="hint">기존 프로젝트의 단위와 별칭을 그대로 유지했습니다. 단위를 바로 입력하거나 복사할 수 있습니다.</p>
+          </div>
+          <div class="result-meta" id="unitCount"></div>
+        </div>
+        <div class="card-body">
+          <div class="custom-unit-box">
+            <strong>게임 전용 단위 직접 등록</strong>
+            <p>기존 목록에 없는 단위도 게임에서 사용하는 10의 지수를 알고 있다면 등록할 수 있습니다. 등록한 단위는 이 브라우저에만 저장됩니다.</p>
+            <div class="custom-unit-form">
+              <input class="text-field" id="customSuffix" type="text" maxlength="12" placeholder="단위 (예: VDT)" aria-label="사용자 지정 단위 기호" />
+              <input class="text-field" id="customExp" type="number" min="0" max="1000" step="1" placeholder="지수 (예: 333)" aria-label="사용자 지정 단위 지수" />
+              <input class="text-field" id="customName" type="text" maxlength="40" placeholder="이름 (선택)" aria-label="사용자 지정 단위 이름" />
+              <button class="btn primary" id="addCustomUnit" type="button">단위 등록</button>
+            </div>
+            <div class="custom-unit-note" id="customUnitNote" aria-live="polite">게임 내에서 확인한 지수를 입력해야 정확하게 변환됩니다.</div>
+          </div>
+          <div class="directory-tools">
+            <input class="text-field" id="unitSearch" type="search" placeholder="단위·별칭·이름·지수 검색 (예: Vg, 63, vigintillion)" />
+            <button class="btn" id="copyUnitList" type="button">표시된 단위 복사</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>단위</th><th>이름</th><th>값</th><th>별칭</th><th>사용</th></tr></thead>
+              <tbody id="unitTable"></tbody>
+            </table>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <footer class="footer">
+      모든 계산은 사용자의 브라우저에서 처리되며 입력값을 서버로 전송하지 않습니다.<br />
+      이 도구는 Roblox 공식 제품이 아니며, 게임마다 단위 표기 규칙이 다를 수 있습니다. 거래 전 게임 내 표기를 확인하세요.
+    </footer>
   </main>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script>
+    // 기존 저장소의 단위 데이터와 별칭을 그대로 유지합니다.
     const prefixCodes = ["", "U", "D", "T", "Qa", "Qi", "Sx", "Sp", "Oc", "No"];
     const prefixNames = ["", "Un", "Duo", "Tre", "Quattuor", "Quin", "Sex", "Septen", "Octo", "Novem"];
-
     const baseUnits = [
       { suffix: "K", exp: 3, name: "Thousand", aliases: ["k"], group: "기초" },
       { suffix: "M", exp: 6, name: "Million", aliases: [], group: "기초" },
@@ -546,7 +336,6 @@
       { suffix: "Oc", exp: 27, name: "Octillion", aliases: ["O"], group: "기초" },
       { suffix: "No", exp: 30, name: "Nonillion", aliases: ["N"], group: "기초" }
     ];
-
     const families = [
       { label: "Decillion", baseCode: "Dc", baseExp: 33, root: "decillion", compact: ["Dc", "Ud", "Dd", "Td", "Qad", "Qid", "Sxd", "Spd", "Ocd", "Nod"] },
       { label: "Vigintillion", baseCode: "Vg", baseExp: 63, root: "vigintillion", compact: ["Vg", "Uvg", "Dvg", "Tvg", "Qavg", "Qivg", "Sxvg", "Spvg", "Ocvg", "Novg"] },
@@ -559,201 +348,128 @@
       { label: "Nonagintillion", baseCode: "Nog", baseExp: 273, root: "nonagintillion", compact: ["Nog", "Unog", "Dnog", "Tnog", "Qanog", "Qinog", "Sxnog", "Spnog", "Ocnog", "Nonog"] },
       { label: "Centillion", baseCode: "Ce", baseExp: 303, root: "centillion", compact: ["Ce", "UCe", "DCe", "TCe", "QaCe", "QiCe", "SxCe", "SpCe", "OcCe", "NoCe"] }
     ];
-
-    function capitalize(v) { return v.charAt(0).toUpperCase() + v.slice(1); }
+    function capitalize(value) { return value.charAt(0).toUpperCase() + value.slice(1); }
     function uniqueVariants(values) {
       const seen = new Set();
-      return values.filter(v => {
-        const key = String(v).toLowerCase();
-        if (!v || seen.has(key)) return false;
+      return values.filter(value => {
+        const key = String(value).toLowerCase();
+        if (!value || seen.has(key)) return false;
         seen.add(key); return true;
       });
     }
-
     const units = [
       ...baseUnits,
       ...families.flatMap(family => prefixCodes.map((prefixCode, index) => {
         const suffix = `${prefixCode}${family.baseCode}`;
         const compact = family.compact[index];
-        const aliases = uniqueVariants([compact]).filter(v => v !== suffix);
         return {
           suffix,
           exp: family.baseExp + index * 3,
           name: index === 0 ? capitalize(family.root) : `${prefixNames[index]}${family.root}`,
-          aliases,
+          aliases: uniqueVariants([compact]).filter(value => value !== suffix),
           group: family.label
         };
       }))
     ];
+    const CUSTOM_UNITS_KEY = "roblox-number-toolkit-custom-units-v1";
+    function loadCustomUnits() {
+      try {
+        const stored = JSON.parse(localStorage.getItem(CUSTOM_UNITS_KEY) || "[]");
+        if (!Array.isArray(stored)) return [];
+        const seen = new Set(units.map(unit => unit.suffix.toLowerCase()));
+        return stored.filter(item => {
+          if (!item || typeof item.suffix !== "string" || !/^[a-zA-Z]{1,12}$/.test(item.suffix)) return false;
+          if (!Number.isInteger(item.exp) || item.exp < 0 || item.exp > 1000) return false;
+          const key = item.suffix.toLowerCase();
+          if (seen.has(key)) return false;
+          seen.add(key);
+          return true;
+        }).map(item => ({ suffix: item.suffix, exp: item.exp, name: String(item.name || "사용자 지정 단위").slice(0, 40), aliases: [], group: "사용자 지정", custom: true }));
+      } catch { return []; }
+    }
+    let customUnits = loadCustomUnits();
+    let allUnits = [...units, ...customUnits].sort((a, b) => a.exp - b.exp || a.suffix.localeCompare(b.suffix));
+    const unitLookup = new Map();
+    function rebuildUnitLookup() {
+      allUnits = [...units, ...customUnits].sort((a, b) => a.exp - b.exp || a.suffix.localeCompare(b.suffix));
+      unitLookup.clear();
+      allUnits.flatMap(unit => [unit.suffix, ...unit.aliases].map(variant => ({ unit, variant })))
+        .forEach(entry => unitLookup.set(entry.variant.toLowerCase(), entry));
+    }
+    function saveCustomUnits() {
+      try { localStorage.setItem(CUSTOM_UNITS_KEY, JSON.stringify(customUnits.map(({ suffix, exp, name }) => ({ suffix, exp, name })))); return true; }
+      catch { return false; }
+    }
+    function addCustomUnit(suffix, exp, name = "") {
+      const symbol = String(suffix || "").trim();
+      const power = Number(exp);
+      if (!/^[a-zA-Z]{1,12}$/.test(symbol)) throw new Error("단위 기호는 영문자 1~12자로 입력해 주세요.");
+      if (!Number.isInteger(power) || power < 0 || power > 1000) throw new Error("지수는 0부터 1000 사이의 정수로 입력해 주세요.");
+      if (allUnits.some(unit => unit.suffix.toLowerCase() === symbol.toLowerCase() || unit.aliases.some(alias => alias.toLowerCase() === symbol.toLowerCase()))) throw new Error("이미 등록된 단위 또는 별칭입니다.");
+      customUnits.push({ suffix: symbol, exp: power, name: String(name || "사용자 지정 단위").trim().slice(0, 40) || "사용자 지정 단위", aliases: [], group: "사용자 지정", custom: true });
+      rebuildUnitLookup();
+      const saved = saveCustomUnits();
+      return { unit: customUnits[customUnits.length - 1], saved };
+    }
+    function removeCustomUnit(suffix) {
+      const before = customUnits.length;
+      customUnits = customUnits.filter(unit => unit.suffix.toLowerCase() !== String(suffix).toLowerCase());
+      if (customUnits.length === before) return false;
+      rebuildUnitLookup(); saveCustomUnits(); return true;
+    }
+    rebuildUnitLookup();
 
-    function variants(unit) { return uniqueVariants([unit.suffix, ...unit.aliases]); }
-    const entries = units.flatMap((unit, unitIndex) => variants(unit).map(variant => ({
-      unit, unitIndex, variant,
-      value: `${unitIndex}|${variant}`,
-      search: [variant, unit.suffix, unit.exp, unit.name, unit.group, ...unit.aliases].join(" ").toLowerCase()
-    })));
-
+    const $ = id => document.getElementById(id);
     const els = {
-      numberA: document.getElementById("numberA"), numberB: document.getElementById("numberB"),
-      unitTextA: document.getElementById("unitTextA"), unitTextB: document.getElementById("unitTextB"),
-      unitA: document.getElementById("unitA"), unitB: document.getElementById("unitB"),
-      resolvedA: document.getElementById("resolvedA"), resolvedB: document.getElementById("resolvedB"),
-      answerMark: document.getElementById("answerMark"), answerTitle: document.getElementById("answerTitle"),
-      answerText: document.getElementById("answerText"), ratioFact: document.getElementById("ratioFact"),
-      stepFact: document.getElementById("stepFact"), differenceCompact: document.getElementById("differenceCompact"),
-      fullA: document.getElementById("fullA"), fullB: document.getElementById("fullB"),
-      fullDifference: document.getElementById("fullDifference"), errorBanner: document.getElementById("errorBanner"),
-      swapBtn: document.getElementById("swapBtn"), guideSearch: document.getElementById("guideSearch"), unitTable: document.getElementById("unitTable")
+      convertInput: $("convertInput"), convertBtn: $("convertBtn"), convertResult: $("convertResult"), quickUnits: $("quickUnits"),
+      compareA: $("compareA"), compareB: $("compareB"), compareResult: $("compareResult"),
+      bulkInput: $("bulkInput"), bulkResults: $("bulkResults"), bulkCopyAll: $("bulkCopyAll"),
+      unitSearch: $("unitSearch"), unitTable: $("unitTable"), unitCount: $("unitCount"), toast: $("toast")
     };
 
     function escapeHtml(value) {
       return String(value).replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;").replaceAll("'", "&#039;");
     }
-
-    function exactEntry(text) {
-      const target = String(text).trim().toLowerCase();
-      return entries.find(e => e.variant.toLowerCase() === target) || null;
-    }
-
-    function setSelection(hidden, textInput, entry) {
-      hidden.value = entry.value;
-      textInput.value = entry.variant;
-      textInput.dataset.valid = "true";
-    }
-
-    function parseSelection(value) {
-      const [indexText, ...variantParts] = String(value).split("|");
-      const unit = units[Number(indexText)];
-      if (!unit) throw new Error("단위를 선택해 주세요.");
-      return { unit, variant: variantParts.join("|") || unit.suffix };
-    }
-
-    function menuParts(textInput) {
-      const field = textInput.closest("[data-unit-field]");
-      return { field, menu: field.querySelector(".unit-menu"), options: field.querySelector(".unit-options") };
-    }
-
-    function renderMenu(textInput, query = "") {
-      const { options } = menuParts(textInput);
-      const needle = query.trim().toLowerCase();
-      let matches = entries.filter(e => !needle || e.search.includes(needle));
-      matches.sort((a, b) => {
-        if (!needle) return a.unit.exp - b.unit.exp;
-        const score = v => v === needle ? 0 : v.startsWith(needle) ? 1 : 2;
-        return score(a.variant.toLowerCase()) - score(b.variant.toLowerCase()) || a.unit.exp - b.unit.exp;
-      });
-      if (!matches.length) {
-        options.innerHTML = `<div class="empty">“${escapeHtml(query)}” 단위를 찾지 못했습니다.</div>`;
-        return;
-      }
-      options.innerHTML = matches.map((e, index) => `
-        <button class="unit-option${index === 0 ? " active" : ""}" type="button" role="option" aria-selected="${index === 0}" data-value="${escapeHtml(e.value)}">
-          <strong>${escapeHtml(e.variant)}</strong><small>10^${e.unit.exp}</small>
-        </button>`).join("");
-    }
-
-    function openMenu(textInput) {
-      document.querySelectorAll(".unit-menu").forEach(menu => { if (!menuParts(textInput).field.contains(menu)) menu.hidden = true; });
-      const { menu } = menuParts(textInput);
-      renderMenu(textInput, textInput.value);
-      menu.hidden = false;
-      textInput.setAttribute("aria-expanded", "true");
-    }
-
-    function closeMenu(textInput) {
-      menuParts(textInput).menu.hidden = true;
-      textInput.setAttribute("aria-expanded", "false");
-    }
-
-    function setupUnitField(textInput, hidden, resolved, side) {
-      const { options } = menuParts(textInput);
-
-      function applyExact(shouldNormalize = false) {
-        const found = exactEntry(textInput.value);
-        if (found) {
-          hidden.value = found.value;
-          textInput.dataset.valid = "true";
-          if (shouldNormalize) textInput.value = found.variant;
-          resolved.className = "resolved";
-          resolved.innerHTML = `<strong>${escapeHtml(found.variant)}</strong> · 10^${found.unit.exp}`;
-          renderComparison();
-          return true;
-        }
-        hidden.value = "";
-        textInput.dataset.valid = "false";
-        resolved.className = "resolved error";
-        resolved.textContent = "목록에서 단위를 선택해 주세요.";
-        renderComparison();
-        return false;
-      }
-
-      textInput.addEventListener("focus", () => openMenu(textInput));
-      textInput.addEventListener("click", () => openMenu(textInput));
-      textInput.addEventListener("input", () => {
-        renderMenu(textInput, textInput.value);
-        menuParts(textInput).menu.hidden = false;
-        applyExact(false);
-      });
-      textInput.addEventListener("keydown", event => {
-        const first = options.querySelector(".unit-option");
-        if (event.key === "Enter") {
-          event.preventDefault();
-          if (first) first.click(); else applyExact(true);
-        } else if (event.key === "Escape") {
-          closeMenu(textInput);
-          textInput.blur();
-        }
-      });
-      textInput.addEventListener("blur", () => {
-        setTimeout(() => {
-          const ok = applyExact(true);
-          if (!ok && hidden.value) {
-            const entry = entries.find(e => e.value === hidden.value);
-            if (entry) setSelection(hidden, textInput, entry);
-          }
-          closeMenu(textInput);
-        }, 120);
-      });
-
-      options.addEventListener("click", event => {
-        const button = event.target.closest(".unit-option");
-        if (!button) return;
-        const entry = entries.find(e => e.value === button.dataset.value);
-        if (!entry) return;
-        setSelection(hidden, textInput, entry);
-        resolved.className = "resolved";
-        resolved.innerHTML = `<strong>${escapeHtml(entry.variant)}</strong> · 10^${entry.unit.exp}`;
-        closeMenu(textInput);
-        renderComparison();
-      });
-
-      const initial = exactEntry(textInput.value) || entries[0];
-      setSelection(hidden, textInput, initial);
-      resolved.innerHTML = `<strong>${escapeHtml(initial.variant)}</strong> · 10^${initial.unit.exp}`;
-    }
-
-    function parseNumber(raw) {
-      const cleaned = String(raw).trim().replaceAll(",", "").replaceAll(" ", "");
+    function pow10(exp) { return 10n ** BigInt(exp); }
+    function parseNumericPart(raw) {
+      const cleaned = String(raw).trim().replace(/[ ,]/g, "");
       if (!cleaned) throw new Error("숫자를 입력해 주세요.");
-      if (!/^\+?(?:\d+(?:\.\d*)?|\.\d+)$/.test(cleaned)) throw new Error("숫자는 0 이상의 정수 또는 소수로 입력해 주세요.");
-      const normalized = cleaned.startsWith("+") ? cleaned.slice(1) : cleaned;
-      let [integerPart, fractionPart = ""] = normalized.split(".");
+      if (cleaned.length > 200) throw new Error("숫자가 너무 깁니다. 200자 이내로 입력해 주세요.");
+      if (!/^\+?(?:\d+(?:\.\d*)?|\.\d+)$/.test(cleaned)) throw new Error("숫자 형식을 확인해 주세요. 예: 129, 1.25");
+      const normalizedInput = cleaned.startsWith("+") ? cleaned.slice(1) : cleaned;
+      let [integerPart, fractionPart = ""] = normalizedInput.split(".");
       integerPart = (integerPart || "0").replace(/^0+(?=\d)/, "");
       fractionPart = fractionPart.replace(/0+$/, "");
-      const joined = (integerPart + fractionPart).replace(/^0+(?=\d)/, "") || "0";
-      return { coefficient: BigInt(joined), decimals: fractionPart.length, normalized: fractionPart ? `${integerPart}.${fractionPart}` : integerPart };
+      const coefficientText = (integerPart + fractionPart).replace(/^0+(?=\d)/, "") || "0";
+      return {
+        coefficient: BigInt(coefficientText),
+        decimals: fractionPart.length,
+        normalized: fractionPart ? `${integerPart}.${fractionPart}` : integerPart
+      };
     }
-
-    function makeValue(raw, selection) {
-      const parsed = parseNumber(raw);
-      const { unit, variant } = parseSelection(selection);
-      return { coefficient: parsed.coefficient, shift: unit.exp - parsed.decimals, unit, variant, normalized: parsed.normalized };
-    }
-
-    function pow10(exp) { return 10n ** BigInt(exp); }
-    function align(a, b) {
-      const commonShift = Math.min(a.shift, b.shift);
-      return { commonShift, aScaled: a.coefficient * pow10(a.shift - commonShift), bScaled: b.coefficient * pow10(b.shift - commonShift) };
+    function parseAmount(raw) {
+      const input = String(raw ?? "").trim();
+      if (!input) throw new Error("숫자를 입력해 주세요.");
+      const match = input.match(/^([+\d][\d, ]*(?:\.\d*)?|\.\d+)\s*([a-zA-Z]*)$/);
+      if (!match) throw new Error("입력 형식을 확인해 주세요. 예: 129Vg 또는 1.25T");
+      const numeric = parseNumericPart(match[1]);
+      const suffix = match[2] || "";
+      let unit = { suffix: "", exp: 0, name: "일반 숫자", aliases: [], group: "기본" };
+      let variant = "";
+      if (suffix) {
+        const found = unitLookup.get(suffix.toLowerCase());
+        if (!found) throw new Error(`'${suffix}' 단위는 현재 데이터에 없습니다. 단위 도감에서 지원 여부를 확인해 주세요.`);
+        unit = found.unit;
+        variant = found.variant;
+      }
+      return {
+        coefficient: numeric.coefficient,
+        shift: unit.exp - numeric.decimals,
+        unit,
+        variant,
+        normalized: numeric.normalized,
+        source: input
+      };
     }
     function exactString(coefficient, shift) {
       if (coefficient === 0n) return "0";
@@ -761,124 +477,241 @@
       if (shift >= 0) return digits + "0".repeat(shift);
       const places = -shift;
       if (digits.length > places) {
-        const cut = digits.length - places;
-        return `${digits.slice(0, cut)}.${digits.slice(cut)}`.replace(/\.0+$/, "").replace(/(\.\d*?)0+$/, "$1");
+        const split = digits.length - places;
+        return `${digits.slice(0, split)}.${digits.slice(split)}`.replace(/\.0+$/, "").replace(/(\.\d*?)0+$/, "$1");
       }
       return `0.${"0".repeat(places - digits.length)}${digits}`.replace(/0+$/, "");
     }
-
-    function compactLabel(v) { return `${v.normalized}${v.variant}`; }
-    function magnitudeLog(v) {
-      if (v.coefficient === 0n) return -Infinity;
-      const digits = v.coefficient.toString();
-      const take = Math.min(15, digits.length);
-      const lead = Number(digits.slice(0, take)) / (10 ** (take - 1));
-      return Math.log10(lead) + digits.length - 1 + v.shift;
+    function groupDigits(value) {
+      const text = String(value);
+      const [integerPart, fractionPart] = text.split(".");
+      const grouped = integerPart.replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+      return fractionPart === undefined ? grouped : `${grouped}.${fractionPart}`;
     }
-
-    function ratioLabel(a, b) {
-      if (a.coefficient === 0n || b.coefficient === 0n) return "0 포함";
-      const delta = Math.abs(magnitudeLog(a) - magnitudeLog(b));
-      if (delta < 3) {
-        const ratio = 10 ** delta;
-        return `약 ${ratio.toLocaleString("ko-KR", { maximumFractionDigits: 2 })}배`;
+    function formatCompact(value) {
+      if (value.coefficient === 0n) return "0";
+      const digits = value.coefficient.toString();
+      const order = digits.length - 1 + value.shift;
+      const unit = [...allUnits].reverse().find(candidate => candidate.exp <= order);
+      if (!unit) return groupDigits(exactString(value.coefficient, value.shift));
+      const leadDigits = digits.slice(0, 16);
+      const mantissa = Number(leadDigits[0] + (leadDigits.length > 1 ? `.${leadDigits.slice(1)}` : "")) * (10 ** (order - unit.exp));
+      const rounded = Number(mantissa.toPrecision(6));
+      return `${rounded.toLocaleString("en-US", { maximumFractionDigits: 5 })}${unit.suffix}`;
+    }
+    function displayUnit(value) {
+      if (!value.variant) return "일반 숫자 · 10^0";
+      return `${value.variant} · ${value.unit.name} · 10^${value.unit.exp}`;
+    }
+    async function copyText(text, successMessage = "복사했습니다.") {
+      try {
+        if (navigator.clipboard && window.isSecureContext) {
+          await navigator.clipboard.writeText(String(text));
+        } else {
+          const helper = document.createElement("textarea");
+          helper.value = String(text);
+          helper.style.position = "fixed";
+          helper.style.opacity = "0";
+          document.body.appendChild(helper);
+          helper.select();
+          const copied = document.execCommand("copy");
+          helper.remove();
+          if (!copied) throw new Error("copy failed");
+        }
+        showToast(successMessage);
+      } catch {
+        showToast("복사할 수 없습니다. 브라우저 권한을 확인해 주세요.");
       }
-      const shown = delta >= 20 ? Math.round(delta) : Number(delta.toFixed(1));
-      return `약 10^${shown}배`;
     }
-
-    function truncateDecimal(value, places = 3) {
-      if (!value.includes(".")) return value;
-      const [i, f] = value.split(".");
-      const trimmed = f.slice(0, places).replace(/0+$/, "");
-      return trimmed ? `${i}.${trimmed}` : i;
+    let toastTimer;
+    function showToast(message) {
+      els.toast.textContent = message;
+      els.toast.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => els.toast.classList.remove("show"), 1800);
     }
-
-    function compactDifference(coefficient, shift) {
-      if (coefficient === 0n) return "0";
-      const order = coefficient.toString().length - 1 + shift;
-      const unit = [...units].reverse().find(u => u.exp <= order);
-      if (!unit) return exactString(coefficient, shift);
-      const scaled = truncateDecimal(exactString(coefficient, shift - unit.exp), 3);
-      return `${scaled}${unit.suffix}`;
+    function renderConversion() {
+      const raw = els.convertInput.value.trim();
+      if (!raw) {
+        els.convertResult.innerHTML = '<div class="empty-state">숫자를 입력하면 실제 숫자가 여기에 표시됩니다.</div>';
+        return;
+      }
+      try {
+        const value = parseAmount(raw);
+        const full = exactString(value.coefficient, value.shift);
+        const grouped = groupDigits(full);
+        const digitsOnly = full.replace(/[-.]/g, "").length;
+        els.convertResult.innerHTML = `
+          <div class="result-top"><strong>변환된 전체 숫자</strong><span class="result-meta">${digitsOnly.toLocaleString("ko-KR")}자리 · 클릭해서 복사</span></div>
+          <button class="number-result" type="button" data-copy="${escapeHtml(full)}" aria-label="전체 숫자 복사">
+            <code>${escapeHtml(grouped)}</code><span class="tap-hint">↗ 누르면 쉼표 없는 숫자가 클립보드에 복사됩니다.</span>
+          </button>
+          <div class="result-actions">
+            <button class="btn primary" type="button" data-copy="${escapeHtml(full)}">전체 숫자 복사</button>
+            <button class="btn" type="button" data-copy="${escapeHtml(grouped)}">쉼표 포함 복사</button>
+            <button class="btn" type="button" data-copy="${escapeHtml(formatCompact(value))}">축약형 복사</button>
+          </div>
+          <div class="summary-grid">
+            <div class="summary-item"><span>인식한 단위</span><strong>${escapeHtml(displayUnit(value))}</strong></div>
+            <div class="summary-item"><span>입력값을 다시 축약하면</span><strong>${escapeHtml(formatCompact(value))}</strong></div>
+          </div>`;
+      } catch (error) {
+        els.convertResult.innerHTML = `<div class="error" role="alert">${escapeHtml(error.message || "입력값을 확인해 주세요.")}</div>`;
+      }
     }
-
+    function renderQuickUnits() {
+      const quick = units.slice(0, 10).concat(units.filter(unit => [33, 63, 93, 123, 153, 183, 213, 243, 273, 303].includes(unit.exp)), customUnits);
+      els.quickUnits.innerHTML = quick.map(unit => `<button class="quick-unit" type="button" data-insert-unit="${escapeHtml(unit.suffix)}" title="10^${unit.exp}">${escapeHtml(unit.suffix)}</button>`).join("");
+    }
+    function magnitudeOrder(value) {
+      if (value.coefficient === 0n) return -Infinity;
+      return value.coefficient.toString().length - 1 + value.shift;
+    }
+    function ratioText(larger, smaller) {
+      if (smaller.coefficient === 0n) return larger.coefficient === 0n ? "동일한 값" : "∞배 (0으로 나눌 수 없음)";
+      const delta = magnitudeOrder(larger) - magnitudeOrder(smaller);
+      if (delta > 15) return `약 10^${Math.round(delta).toLocaleString("ko-KR")}배`;
+      const largerDigits = larger.coefficient.toString();
+      const smallerDigits = smaller.coefficient.toString();
+      const aLead = Number(largerDigits.slice(0, 15)) / (10 ** (Math.min(15, largerDigits.length) - 1));
+      const bLead = Number(smallerDigits.slice(0, 15)) / (10 ** (Math.min(15, smallerDigits.length) - 1));
+      const ratio = (aLead / bLead) * (10 ** delta);
+      return `${ratio.toLocaleString("ko-KR", { maximumFractionDigits: 4 })}배`;
+    }
+    function compareValues(a, b) {
+      const commonShift = Math.min(a.shift, b.shift);
+      const aScaled = a.coefficient * pow10(a.shift - commonShift);
+      const bScaled = b.coefficient * pow10(b.shift - commonShift);
+      const comparison = aScaled === bScaled ? 0 : aScaled > bScaled ? 1 : -1;
+      const diff = aScaled >= bScaled ? aScaled - bScaled : bScaled - aScaled;
+      return { comparison, diff: exactString(diff, commonShift), larger: comparison >= 0 ? a : b, smaller: comparison >= 0 ? b : a };
+    }
     function renderComparison() {
       try {
-        if (!els.unitA.value || !els.unitB.value) throw new Error("두 단위를 모두 선택해 주세요.");
-        const a = makeValue(els.numberA.value, els.unitA.value);
-        const b = makeValue(els.numberB.value, els.unitB.value);
-        const aligned = align(a, b);
-        const comparison = aligned.aScaled === aligned.bScaled ? 0 : aligned.aScaled > aligned.bScaled ? 1 : -1;
-        const diffCoefficient = aligned.aScaled >= aligned.bScaled ? aligned.aScaled - aligned.bScaled : aligned.bScaled - aligned.aScaled;
-        const diffExact = exactString(diffCoefficient, aligned.commonShift);
-
-        els.errorBanner.style.display = "none";
-        const aLabel = compactLabel(a), bLabel = compactLabel(b);
-        if (comparison > 0) {
-          els.answerMark.textContent = "A";
-          els.answerTitle.textContent = "A가 더 큽니다";
-          els.answerText.textContent = `${aLabel} > ${bLabel}`;
-        } else if (comparison < 0) {
-          els.answerMark.textContent = "B";
-          els.answerTitle.textContent = "B가 더 큽니다";
-          els.answerText.textContent = `${bLabel} > ${aLabel}`;
-        } else {
-          els.answerMark.textContent = "=";
-          els.answerTitle.textContent = "두 금액이 같습니다";
-          els.answerText.textContent = `${aLabel} = ${bLabel}`;
-        }
-        els.ratioFact.textContent = comparison === 0 ? "같은 값" : ratioLabel(a, b);
-        const steps = Math.abs(a.unit.exp - b.unit.exp) / 3;
-        els.stepFact.textContent = `선택 단위 ${steps.toLocaleString("ko-KR")}단계 차이`;
-        els.differenceCompact.textContent = compactDifference(diffCoefficient, aligned.commonShift);
-        els.fullA.textContent = exactString(a.coefficient, a.shift);
-        els.fullB.textContent = exactString(b.coefficient, b.shift);
-        els.fullDifference.textContent = diffExact;
+        const a = parseAmount(els.compareA.value);
+        const b = parseAmount(els.compareB.value);
+        const result = compareValues(a, b);
+        const title = result.comparison === 0 ? "두 금액이 같습니다" : result.comparison > 0 ? "A가 더 큽니다" : "B가 더 큽니다";
+        const relation = result.comparison === 0 ? "A = B" : result.comparison > 0 ? "A > B" : "B > A";
+        const diffGrouped = groupDigits(result.diff);
+        els.compareResult.innerHTML = `
+          <div class="compare-title">${title}</div>
+          <div class="compare-sub">${escapeHtml(els.compareA.value)} ${result.comparison === 0 ? "=" : result.comparison > 0 ? ">" : "<"} ${escapeHtml(els.compareB.value)} · ${relation}</div>
+          <div class="compare-stats">
+            <div class="summary-item"><span>큰 금액 / 작은 금액</span><strong>${result.comparison === 0 ? "1배" : escapeHtml(ratioText(result.larger, result.smaller))}</strong></div>
+            <div class="summary-item"><span>큰 금액의 전체 숫자</span><strong>${escapeHtml(formatCompact(result.larger))}</strong></div>
+          </div>
+          <div class="compare-diff"><span>두 금액의 정확한 차이</span><code>${escapeHtml(diffGrouped)}</code>
+            <div class="result-actions"><button class="btn small" type="button" data-copy="${escapeHtml(result.diff)}">차이 숫자 복사</button><button class="btn small" type="button" data-copy="${escapeHtml(diffGrouped)}">쉼표 포함 복사</button></div>
+          </div>`;
       } catch (error) {
-        els.errorBanner.textContent = error instanceof Error ? error.message : "입력값을 확인해 주세요.";
-        els.errorBanner.style.display = "block";
-        els.answerMark.textContent = "?";
-        els.answerTitle.textContent = "입력값을 확인해 주세요";
-        els.answerText.textContent = "숫자와 단위를 모두 올바르게 입력하면 자동 비교됩니다.";
-        els.ratioFact.textContent = "—";
-        els.stepFact.textContent = "—";
-        els.differenceCompact.textContent = "—";
+        els.compareResult.innerHTML = `<div class="error" role="alert">${escapeHtml(error.message || "두 입력값을 확인해 주세요.")}</div>`;
       }
     }
-
-    function swap() {
-      const n = els.numberA.value, uText = els.unitTextA.value, u = els.unitA.value;
-      els.numberA.value = els.numberB.value; els.unitTextA.value = els.unitTextB.value; els.unitA.value = els.unitB.value;
-      els.numberB.value = n; els.unitTextB.value = uText; els.unitB.value = u;
-      const aEntry = entries.find(e => e.value === els.unitA.value), bEntry = entries.find(e => e.value === els.unitB.value);
-      if (aEntry) els.resolvedA.innerHTML = `<strong>${escapeHtml(aEntry.variant)}</strong> · 10^${aEntry.unit.exp}`;
-      if (bEntry) els.resolvedB.innerHTML = `<strong>${escapeHtml(bEntry.variant)}</strong> · 10^${bEntry.unit.exp}`;
-      renderComparison();
-    }
-
-    function renderTable(query = "") {
-      const needle = query.trim().toLowerCase();
-      const rows = units.filter((unit, index) => !needle || [index + 1, unit.suffix, unit.exp, unit.name, ...unit.aliases].join(" ").toLowerCase().includes(needle));
-      els.unitTable.innerHTML = rows.map(unit => {
-        const index = units.indexOf(unit);
-        return `<tr><td>${index + 1}</td><td>${escapeHtml(unit.suffix)}</td><td>10^${unit.exp}</td><td>${escapeHtml(unit.name)}</td></tr>`;
-      }).join("") || `<tr><td colspan="4">검색 결과가 없습니다.</td></tr>`;
-    }
-
-    setupUnitField(els.unitTextA, els.unitA, els.resolvedA, "A");
-    setupUnitField(els.unitTextB, els.unitB, els.resolvedB, "B");
-    renderTable();
-    renderComparison();
-
-    [els.numberA, els.numberB].forEach(input => input.addEventListener("input", renderComparison));
-    els.swapBtn.addEventListener("click", swap);
-    els.guideSearch.addEventListener("input", () => renderTable(els.guideSearch.value));
-    document.addEventListener("pointerdown", event => {
-      document.querySelectorAll("[data-unit-field]").forEach(field => {
-        if (!field.contains(event.target)) field.querySelector(".unit-menu").hidden = true;
+    function renderBulk() {
+      const lines = els.bulkInput.value.split(/\r?\n/).map(line => line.trim()).filter(Boolean);
+      if (!lines.length) {
+        els.bulkResults.innerHTML = '<div class="empty-state">변환할 값을 한 줄에 하나씩 입력하세요.</div>';
+        els.bulkCopyAll.disabled = true;
+        els.bulkCopyAll.dataset.copy = "";
+        return;
+      }
+      const converted = lines.map(source => {
+        try { const value = parseAmount(source); return { source, full: exactString(value.coefficient, value.shift), error: "" }; }
+        catch (error) { return { source, full: "", error: error.message }; }
       });
+      const successful = converted.filter(item => !item.error);
+      els.bulkCopyAll.disabled = successful.length === 0;
+      els.bulkCopyAll.dataset.copy = successful.map(item => item.full).join("\n");
+      els.bulkResults.innerHTML = converted.map((item, index) => item.error ? `
+        <div class="bulk-row"><div class="bulk-source">${escapeHtml(item.source)}</div><div class="bulk-value bulk-error">${escapeHtml(item.error)}</div><span></span></div>` : `
+        <div class="bulk-row"><div class="bulk-source">${escapeHtml(item.source)}</div><div class="bulk-value">${escapeHtml(groupDigits(item.full))}</div><button class="btn small" type="button" data-copy="${escapeHtml(item.full)}">복사</button></div>`).join("");
+    }
+    function renderUnitDirectory(query = "") {
+      const needle = query.trim().toLowerCase();
+      const rows = allUnits.filter(unit => [unit.suffix, unit.name, unit.exp, unit.group, ...unit.aliases].join(" ").toLowerCase().includes(needle));
+      els.unitCount.textContent = `${rows.length.toLocaleString("ko-KR")} / ${allUnits.length.toLocaleString("ko-KR")}개`;
+      els.unitTable.innerHTML = rows.map(unit => `
+        <tr>
+          <td>${escapeHtml(unit.suffix)}${unit.custom ? ' <small>(내 단위)</small>' : ""}</td><td>${escapeHtml(unit.name)}</td><td>10^${unit.exp}</td><td>${escapeHtml(unit.aliases.join(", ") || "—")}</td>
+          <td><div class="table-actions"><button class="btn" type="button" data-use-unit="${escapeHtml(unit.suffix)}">입력</button><button class="btn" type="button" data-copy="${escapeHtml(unit.suffix)}">복사</button>${unit.custom ? `<button class="btn" type="button" data-remove-unit="${escapeHtml(unit.suffix)}">삭제</button>` : ""}</div></td>
+        </tr>`).join("") || '<tr><td colspan="5">검색 결과가 없습니다.</td></tr>';
+    }
+
+    // 탭 전환
+    document.querySelectorAll("[data-tab]").forEach(button => button.addEventListener("click", () => {
+      document.querySelectorAll("[data-tab]").forEach(tab => tab.setAttribute("aria-selected", String(tab === button)));
+      document.querySelectorAll(".panel").forEach(panel => panel.classList.toggle("active", panel.id === `panel-${button.dataset.tab}`));
+    }));
+
+    // 클릭 한 번 복사 / 단위 빠른 사용
+    document.addEventListener("click", event => {
+      const copyButton = event.target.closest("[data-copy]");
+      if (copyButton) { copyText(copyButton.dataset.copy, "숫자를 복사했습니다."); return; }
+      const removeButton = event.target.closest("[data-remove-unit]");
+      if (removeButton) {
+        removeCustomUnit(removeButton.dataset.removeUnit);
+        renderQuickUnits(); renderUnitDirectory(els.unitSearch.value); renderConversion();
+        showToast("사용자 지정 단위를 삭제했습니다.");
+        return;
+      }
+      const quick = event.target.closest("[data-insert-unit]");
+      const use = event.target.closest("[data-use-unit]");
+      const unitButton = quick || use;
+      if (unitButton) {
+        const unit = unitButton.dataset.insertUnit || unitButton.dataset.useUnit;
+        const current = els.convertInput.value.trim();
+        const match = current.match(/^([+\d][\d, ]*(?:\.\d*)?|\.\d+)\s*[a-zA-Z]*$/);
+        const number = match ? match[1].trim() : "1";
+        els.convertInput.value = `${number}${unit}`;
+        renderConversion();
+        document.querySelector('[data-tab="convert"]').click();
+        els.convertInput.focus();
+        return;
+      }
     });
+
+    els.convertInput.addEventListener("input", renderConversion);
+    els.convertBtn.addEventListener("click", renderConversion);
+    els.convertInput.addEventListener("keydown", event => { if (event.key === "Enter") renderConversion(); });
+    $("clearConvert").addEventListener("click", () => { els.convertInput.value = ""; renderConversion(); els.convertInput.focus(); });
+    $("swapCompare").addEventListener("click", () => {
+      const old = els.compareA.value; els.compareA.value = els.compareB.value; els.compareB.value = old; renderComparison();
+    });
+    [els.compareA, els.compareB].forEach(input => input.addEventListener("input", renderComparison));
+    $("bulkConvert").addEventListener("click", renderBulk);
+    $("bulkCopyAll").addEventListener("click", () => copyText($("bulkCopyAll").dataset.copy || "", "변환된 숫자를 모두 복사했습니다."));
+    $("bulkClear").addEventListener("click", () => { els.bulkInput.value = ""; renderBulk(); });
+    els.unitSearch.addEventListener("input", () => renderUnitDirectory(els.unitSearch.value));
+    $("copyUnitList").addEventListener("click", () => {
+      const needle = els.unitSearch.value.trim().toLowerCase();
+      const rows = allUnits.filter(unit => [unit.suffix, unit.name, unit.exp, unit.group, ...unit.aliases].join(" ").toLowerCase().includes(needle));
+      copyText(rows.map(unit => `${unit.suffix}\t10^${unit.exp}\t${unit.name}`).join("\n"), "표시된 단위 목록을 복사했습니다.");
+    });
+    $("addCustomUnit").addEventListener("click", () => {
+      const note = $("customUnitNote");
+      try {
+        const expText = $("customExp").value.trim();
+        if (!expText) throw new Error("게임에서 확인한 단위 지수를 입력해 주세요.");
+        const result = addCustomUnit($("customSuffix").value, Number(expText), $("customName").value);
+        note.className = "custom-unit-note";
+        note.textContent = result.saved ? `${result.unit.suffix} · 10^${result.unit.exp} 단위를 등록했습니다. 이제 변환기에서 사용할 수 있습니다.` : "단위는 현재 세션에 등록했지만 브라우저 저장은 실패했습니다.";
+        $("customSuffix").value = ""; $("customExp").value = ""; $("customName").value = "";
+        renderQuickUnits(); renderUnitDirectory(els.unitSearch.value);
+        showToast("사용자 지정 단위를 등록했습니다.");
+      } catch (error) {
+        note.className = "custom-unit-note error"; note.textContent = error.message;
+      }
+    });
+
+    renderQuickUnits();
+    renderConversion();
+    renderComparison();
+    renderBulk();
+    renderUnitDirectory();
+
+    // 개발자 콘솔이나 테스트에서 재사용할 수 있도록 핵심 계산기를 노출합니다.
+    window.RobloxNumberToolkit = Object.freeze({ parseAmount, exactString, formatCompact, compareValues, units, addCustomUnit, removeCustomUnit, getAllUnits: () => [...allUnits] });
   </script>
 </body>
 </html>
