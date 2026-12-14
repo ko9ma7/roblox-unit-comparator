@@ -7,7 +7,7 @@
   <meta name="theme-color" content="#0a1020" />
   <meta property="og:title" content="Roblox Number Toolkit" />
   <meta property="og:description" content="Roblox 큰 숫자 단위 변환 · 복사 · 비교 · 일괄 변환" />
-  <title>Roblox Number Toolkit</title>
+  <title>Roblox Number Toolkit V2.1 - 전체 숫자 원클릭 복사</title>
   <style>
     :root {
       color-scheme: dark;
@@ -151,6 +151,13 @@
     td:nth-child(3) { color: #a9b8d2; font-family: ui-monospace, monospace; }
     .table-actions { display: flex; gap: 6px; }
     .table-actions .btn { min-height: 28px; padding: 0 8px; font-size: 10px; }
+    .copy-dialog { width: min(620px, calc(100% - 28px)); max-width: 620px; padding: 0; border: 1px solid var(--line-strong); border-radius: 18px; color: var(--text); background: var(--surface); box-shadow: var(--shadow); }
+    .copy-dialog::backdrop { background: rgba(2, 6, 14, .78); backdrop-filter: blur(4px); }
+    .copy-dialog-inner { padding: 22px; }
+    .copy-dialog-inner h2 { margin: 0 0 8px; font-size: 18px; }
+    .copy-dialog-inner p { color: var(--muted); font-size: 13px; }
+    .copy-dialog-inner .textarea { min-height: 130px; user-select: text; }
+    .copy-dialog-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 12px; }
     .toast { position: fixed; left: 50%; bottom: 24px; z-index: 20; transform: translate(-50%, 16px); padding: 10px 15px; border: 1px solid rgba(124, 229, 176, .3); border-radius: 999px; color: #d8ffea; background: #173c32; box-shadow: var(--shadow); opacity: 0; pointer-events: none; transition: .18s ease; font-size: 12px; font-weight: 850; }
     .toast.show { transform: translate(-50%, 0); opacity: 1; }
     .footer { margin-top: 20px; color: var(--muted-2); text-align: center; font-size: 10px; line-height: 1.7; }
@@ -189,10 +196,10 @@
         <div class="brand-mark" aria-hidden="true">R</div>
         <div>
           <h1>Roblox Number Toolkit</h1>
-          <p>Roblox 거래와 숫자 확인을 위한 큰 숫자 보조 도구</p>
+          <p>Roblox 거래용 숫자 변환 · 원클릭 복사 · 비교 도구</p>
         </div>
       </div>
-      <div class="local-pill">브라우저에서 안전하게 계산</div>
+      <div class="local-pill">V2.1 · 원클릭 복사</div>
     </header>
     <p class="intro">숫자와 단위를 입력하면 전체 숫자로 풀어줍니다. 결과를 누르면 게임에 붙여넣을 숫자를 바로 복사할 수 있어요.</p>
 
@@ -216,7 +223,7 @@
         <div class="card-body">
           <label class="field-label" for="convertInput">변환할 숫자</label>
           <div class="input-row">
-            <input class="text-field" id="convertInput" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" placeholder="예: 129Vg" aria-describedby="convertHelp" />
+            <input class="text-field" id="convertInput" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" value="129Vg" placeholder="예: 129Vg" aria-describedby="convertHelp" />
             <button class="btn primary" id="convertBtn" type="button">변환하기</button>
           </div>
           <div id="convertHelp" class="hint">단위는 대소문자를 구분하지 않습니다. 숫자만 입력하면 일반 숫자로 처리합니다.</div>
@@ -319,6 +326,17 @@
     </footer>
   </main>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <dialog class="copy-dialog" id="copyDialog" aria-labelledby="copyDialogTitle">
+    <form method="dialog" class="copy-dialog-inner">
+      <h2 id="copyDialogTitle">브라우저가 자동 복사를 차단했어요</h2>
+      <p>아래 숫자는 전체 선택되어 있어요. <strong>Ctrl+C</strong> (Mac은 <strong>⌘+C</strong>)를 눌러 복사해 주세요.</p>
+      <textarea id="copyFallbackText" class="textarea" readonly aria-label="복사할 전체 숫자"></textarea>
+      <div class="copy-dialog-actions">
+        <button class="btn" id="selectCopyText" type="button">숫자 전체 선택</button>
+        <button class="btn primary" value="close">닫기</button>
+      </div>
+    </form>
+  </dialog>
 
   <script>
     // 기존 저장소의 단위 데이터와 별칭을 그대로 유지합니다.
@@ -503,25 +521,57 @@
       if (!value.variant) return "일반 숫자 · 10^0";
       return `${value.variant} · ${value.unit.name} · 10^${value.unit.exp}`;
     }
+    function selectFallbackCopyText() {
+      const field = $("copyFallbackText");
+      field.focus({ preventScroll: true });
+      field.select();
+      field.setSelectionRange(0, field.value.length);
+    }
+    function showManualCopyDialog(text) {
+      const dialog = $("copyDialog");
+      $("copyFallbackText").value = String(text);
+      if (typeof dialog.showModal === "function" && !dialog.open) dialog.showModal();
+      selectFallbackCopyText();
+      showToast("자동 복사가 제한되어 숫자를 선택했어요. Ctrl+C를 눌러주세요.");
+    }
     async function copyText(text, successMessage = "복사했습니다.") {
-      try {
-        if (navigator.clipboard && window.isSecureContext) {
-          await navigator.clipboard.writeText(String(text));
-        } else {
-          const helper = document.createElement("textarea");
-          helper.value = String(text);
-          helper.style.position = "fixed";
-          helper.style.opacity = "0";
-          document.body.appendChild(helper);
-          helper.select();
-          const copied = document.execCommand("copy");
-          helper.remove();
-          if (!copied) throw new Error("copy failed");
+      const value = String(text ?? "");
+      if (!value) { showToast("복사할 내용이 없습니다."); return false; }
+      let copied = false;
+      // Clipboard API works on HTTPS / localhost.
+      if (navigator.clipboard && window.isSecureContext) {
+        try {
+          await navigator.clipboard.writeText(value);
+          copied = true;
+        } catch (_) {
+          copied = false;
         }
-        showToast(successMessage);
-      } catch {
-        showToast("복사할 수 없습니다. 브라우저 권한을 확인해 주세요.");
       }
+      // Fallback for downloaded HTML files (file://) and browsers without Clipboard API.
+      if (!copied) {
+        const helper = document.createElement("textarea");
+        helper.value = value;
+        helper.setAttribute("readonly", "");
+        helper.style.position = "fixed";
+        helper.style.left = "-10000px";
+        helper.style.top = "0";
+        helper.style.opacity = "0";
+        helper.style.fontSize = "16px";
+        document.body.appendChild(helper);
+        helper.focus({ preventScroll: true });
+        helper.select();
+        helper.setSelectionRange(0, helper.value.length);
+        try { copied = document.execCommand("copy") === true; }
+        catch (_) { copied = false; }
+        helper.remove();
+      }
+      if (copied) {
+        showToast(successMessage);
+        return true;
+      }
+      // Never claim success if the browser blocked both methods.
+      showManualCopyDialog(value);
+      return false;
     }
     let toastTimer;
     function showToast(message) {
@@ -544,10 +594,10 @@
         els.convertResult.innerHTML = `
           <div class="result-top"><strong>변환된 전체 숫자</strong><span class="result-meta">${digitsOnly.toLocaleString("ko-KR")}자리 · 클릭해서 복사</span></div>
           <button class="number-result" type="button" data-copy="${escapeHtml(full)}" aria-label="전체 숫자 복사">
-            <code>${escapeHtml(grouped)}</code><span class="tap-hint">↗ 누르면 쉼표 없는 숫자가 클립보드에 복사됩니다.</span>
+            <code>${escapeHtml(grouped)}</code><span class="tap-hint">👆 숫자 영역을 클릭하면 쉼표 없는 전체 숫자가 바로 복사됩니다.</span>
           </button>
           <div class="result-actions">
-            <button class="btn primary" type="button" data-copy="${escapeHtml(full)}">전체 숫자 복사</button>
+            <button class="btn primary" type="button" data-copy="${escapeHtml(full)}">⧉ 전체 숫자 복사</button>
             <button class="btn" type="button" data-copy="${escapeHtml(grouped)}">쉼표 포함 복사</button>
             <button class="btn" type="button" data-copy="${escapeHtml(formatCompact(value))}">축약형 복사</button>
           </div>
@@ -683,6 +733,7 @@
     $("bulkCopyAll").addEventListener("click", () => copyText($("bulkCopyAll").dataset.copy || "", "변환된 숫자를 모두 복사했습니다."));
     $("bulkClear").addEventListener("click", () => { els.bulkInput.value = ""; renderBulk(); });
     els.unitSearch.addEventListener("input", () => renderUnitDirectory(els.unitSearch.value));
+    $("selectCopyText").addEventListener("click", selectFallbackCopyText);
     $("copyUnitList").addEventListener("click", () => {
       const needle = els.unitSearch.value.trim().toLowerCase();
       const rows = allUnits.filter(unit => [unit.suffix, unit.name, unit.exp, unit.group, ...unit.aliases].join(" ").toLowerCase().includes(needle));
